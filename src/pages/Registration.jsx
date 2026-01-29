@@ -1,65 +1,66 @@
 import { useState } from "react";
-
-function Registration({ onRegister }) {
-  const [fullName, setFullName] = useState("");
-  const [mobileNo, setMobileNo] = useState("");
+function Registration({onRegisterSuccesful}) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
-
+  const [message, setMessage] = useState("");
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    if (password !== confirmPassword) {
-      setError("Passwords do not match");
+    if (!name || !email || !password) {
+      setMessage("All fields are required");
       return;
     }
-
-    onRegister();
-  };
-
+    const userData = { 
+      name, 
+      email, 
+      password
+     };  
+    localStorage.setItem("userData", JSON.stringify(userData));
+    setMessage("Registration successful ✅");
+    setName("");
+    setEmail("");
+    setPassword("");
+  setTimeout(() => {
+  onRegisterSuccesful();  
+  },2000);
+};
   return (
-    <div style={{ maxWidth: "400px", margin: "0 auto", padding: "20px" }}>
-      <h2>Registration</h2>
+    <div style={{ width: "300px", margin: "50px auto" }}>
+      <h2>Register</h2>
+
+      {message && <p>{message}</p>}
+
       <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          placeholder="Full Name"
-          value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
-          required
-        />
+        <div>
+          <input
+            type="text"
+            placeholder="Enter name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
 
-        <input
-          type="tel"
-          placeholder="Mobile Number"
-          value={mobileNo}
-          onChange={(e) => setMobileNo(e.target.value)}
-          required
-        />
+        <div>
+          <input
+            type="email"
+            placeholder="Enter email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
 
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-
-        <input
-          type="password"
-          placeholder="Confirm Password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          required
-        />
+        <div>
+          <input
+            type="password"
+            placeholder="Enter password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
 
         <button type="submit">Register</button>
       </form>
-
-      {error && <p style={{ color: "red" }}>{error}</p>}
     </div>
   );
 }
-
 export default Registration;

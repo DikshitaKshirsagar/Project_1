@@ -1,44 +1,52 @@
-import { useState } from "react";
+import { useState } from "react"
 
-function Login({ onLogin, onRegister }) {
+function Login({ onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    email === "admin@gmail.com" && password === "123456"
-      ? onLogin()
-      : setError("Invalid email or password");
-  };
+    const storedUser = JSON.parse(localStorage.getItem("userData"));
 
-  return (
-    <div style={{ maxWidth: "400px", margin: "0 auto", padding: "20px" }}>
-      <h2>Login</h2>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+    if (!storedUser){
+      setError("No registered user found. Please register first.");
+      return;
+    
+    }
+    if (email === storedUser.email &&
+        password === storedUser.password)
+     {
+      onLogin();
+      
+    }else {
+      setError("Invalid email or password.")
+    }
+    };
 
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+    return (
+        <div style={{ maxWidth: "400px", margin: "0 auto", padding: "20px", }}>
+        <h2>Login</h2>
+        <form onSubmit={handleSubmit}>
+            <input
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
 
-        <button type="submit">Login</button>
-        <button type="button" onClick={onRegister}>Register</button>
-      </form>
-
-      {error && <p style={{ color: "red" }}>{error}</p>}
-    </div>
-  );
+          <button type="submit">Login</button>
+          </form>
+            {error && <p style={{ color: "red" }}>{error}</p>}
+            </div>
+    );
 }
-
 export default Login;
