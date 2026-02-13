@@ -5,24 +5,30 @@ function Login({ onLogin }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const storedUser = JSON.parse(localStorage.getItem("userData"));
+    setError("");
+  
+    try{
+      const response = await fetch("http://localhost:5000/api/auth/login",{
+        method: "POST",
+        headers: {  
+          "Content-Type": "application/json",
 
-    if (!storedUser){
-      setError("No registered user found. Please register first.");
-      return;
-    
+        },
+        body: JSON.stringify({email, password}),
+      });
+      const data = await response.json();
+      if(response.ok){
+        onLogin();
+      }else {
+        setError(data.message || "Login failed");
+      }
+    } catch (err){
+      setError("An error occured during login/server might be down");
     }
-    if (email === storedUser.email &&
-        password === storedUser.password)
-     {
-      onLogin();
-      
-    }else {
-      setError("Invalid email or password.")
-    }
-    };
+  };
+
 
     return (
         <div style={{ maxWidth: "400px", margin: "0 auto", padding: "20px", }}>

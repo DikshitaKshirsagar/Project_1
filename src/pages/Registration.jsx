@@ -1,29 +1,66 @@
 import { useState } from "react";
-function Registration({onRegisterSuccesful}) {
+
+function Registration({ onRegisterSuccesful }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
-  const handleSubmit = (e) => {
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
     if (!name || !email || !password) {
       setMessage("All fields are required");
       return;
     }
-    const userData = { 
-      name, 
-      email, 
-      password
-     };  
-    localStorage.setItem("userData", JSON.stringify(userData));
-    setMessage("Registration successful ✅");
-    setName("");
-    setEmail("");
-    setPassword("");
-  setTimeout(() => {
-  onRegisterSuccesful();  
-  },2000);
-};
+
+    try {
+      setLoading(true);
+      setMessage("");
+
+      const res = await fetch("http://localhost:5000/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        mode: "cors", // added for CORS handling
+        body: JSON.stringify({ name, email, password }),
+      });
+
+      // Handle case where server doesn't return JSON
+      let data = {};
+      try {
+        data = await res.json();
+      } catch (err) {
+        data = {};
+      }
+
+      if (res.ok) {
+        setMessage(data.message || "Registration Successful!");
+
+        // clear form
+        setName("");
+        setEmail("");
+        setPassword("");
+
+        setTimeout(() => {
+          onRegisterSuccesful();
+        }, 2000);
+
+        return;
+      }
+
+      // Non-OK response (400/500)
+      setMessage(data.message || "Registration failed");
+    } catch (err) {
+      console.error("Fetch Error:", err);
+      setMessage("Cannot connect to server. Make sure backend is running.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div style={{ width: "300px", margin: "50px auto" }}>
       <h2>Register</h2>
@@ -37,6 +74,7 @@ function Registration({onRegisterSuccesful}) {
             placeholder="Enter name"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
           />
         </div>
 
@@ -46,6 +84,7 @@ function Registration({onRegisterSuccesful}) {
             placeholder="Enter email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
           />
         </div>
 
@@ -55,12 +94,16 @@ function Registration({onRegisterSuccesful}) {
             placeholder="Enter password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            autoComplete="new-password"
           />
         </div>
 
-        <button type="submit">Register</button>
+        <button type="submit" disabled={loading}>
+          {loading ? "Registering..." : "Register"}
+        </button>
       </form>
     </div>
   );
 }
+
 export default Registration;
